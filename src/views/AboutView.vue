@@ -1,15 +1,11 @@
+<script setup lang="ts">
+</script>
+
 <template>
-  <div class="about">
-    <h1>This is an about page</h1>
+  <div>
+    <h1 class="text-h4 mb-2">O aplikácii</h1>
+    <p class="text-medium-emphasis">
+      AquaLog je aplikácia na správu akvárií vytvorená vo Vue 3, Pinia a Vuetify.
+    </p>
   </div>
 </template>
-
-<style>
-@media (min-width: 1024px) {
-  .about {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-  }
-}
-</style>
