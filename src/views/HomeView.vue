@@ -10,7 +10,12 @@
 
     <v-card class="pa-4" max-width="500">
       <v-card-title>Dashboard</v-card-title>
-      <v-card-text>Tu sa čoskoro zobrazí prehľad tvojich akvárií.</v-card-text>
+      <v-card-text>prehľad tvojich akvárií.</v-card-text>
+      <v-card-actions>
+        <v-btn color="primary" :to="{ name: 'aquarium-detail', params: { id: 1 } }">
+          Ukážkové akvárium
+        </v-btn>
+      </v-card-actions>
     </v-card>
   </div>
 </template>

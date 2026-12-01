@@ -13,7 +13,10 @@ function toggleTheme() {
 
 const navItems = [
   { title: 'Dashboard', icon: 'mdi-view-dashboard', to: '/' },
-  { title: 'O aplikácii', icon: 'mdi-information-outline', to: '/about' },
+  { title: 'Obyvatelia', icon: 'mdi-fish', to: '/obyvatelia' },
+  { title: 'Katalóg druhov', icon: 'mdi-book-open-variant', to: '/druhy' },
+  { title: 'Meranie vody', icon: 'mdi-water-percent', to: '/merania' },
+  { title: 'Údržba', icon: 'mdi-calendar-check', to: '/udrzba' },
 ]
 </script>
 
