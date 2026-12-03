@@ -14,6 +14,7 @@ const router = createRouter({
       path: '/akvarium/:id',
       name: 'aquarium-detail',
       component: () => import('../views/AquariumDetailView.vue'),
+      props: true,
       meta: { title: 'Detail akvária' },
     },
     {
