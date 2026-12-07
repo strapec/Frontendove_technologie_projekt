@@ -1,11 +1,12 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { MaintenanceTask } from '@/types'
 import { nextId } from '@/utils/id'
 import { addDays, todayIso } from '@/utils/date'
 
+// Úloha: { id, aquariumId, title, type, dueDate, repeatEveryDays (číslo alebo null),
+//          done, completedAt (dátum alebo null) }
 export const useTaskStore = defineStore('task', () => {
-  const tasks = ref<MaintenanceTask[]>([
+  const tasks = ref([
     {
       id: 1,
       aquariumId: 1,
@@ -33,18 +34,18 @@ export const useTaskStore = defineStore('task', () => {
 
   const overdueTasks = computed(() => openTasks.value.filter((t) => t.dueDate < todayIso()))
 
-  function getByAquarium(aquariumId: number): MaintenanceTask[] {
+  function getByAquarium(aquariumId) {
     return tasks.value
       .filter((t) => t.aquariumId === aquariumId)
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
   }
 
-  function addTask(data: Omit<MaintenanceTask, 'id' | 'done' | 'completedAt'>) {
+  function addTask(data) {
     tasks.value.push({ id: nextId(tasks.value), done: false, completedAt: null, ...data })
   }
 
-  /** Pri dokončení opakujúcej sa úlohy vytvorí automaticky ďalšiu. */
-  function setDone(id: number, done: boolean) {
+  // Pri dokončení opakujúcej sa úlohy vytvorí automaticky ďalšiu
+  function setDone(id, done) {
     const task = tasks.value.find((t) => t.id === id)
     if (!task || task.done === done) return
 
@@ -62,12 +63,12 @@ export const useTaskStore = defineStore('task', () => {
     }
   }
 
-  function removeTask(id: number) {
+  function removeTask(id) {
     const index = tasks.value.findIndex((t) => t.id === id)
     if (index !== -1) tasks.value.splice(index, 1)
   }
 
-  function removeByAquarium(aquariumId: number) {
+  function removeByAquarium(aquariumId) {
     tasks.value = tasks.value.filter((t) => t.aquariumId !== aquariumId)
   }
 

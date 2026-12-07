@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAquariumStore } from '@/stores/aquarium'

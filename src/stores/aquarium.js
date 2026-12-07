@@ -1,14 +1,15 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { Aquarium } from '@/types'
 import { nextId } from '@/utils/id'
 import { addDays, todayIso } from '@/utils/date'
 import { useInhabitantStore } from './inhabitant'
 import { useMeasurementStore } from './measurement'
 import { useTaskStore } from './task'
 
+// Akvárium: { id, name, volumeLiters, type, setupDate, note }
+// type je 'community' | 'species' | 'planted' | 'biotope'
 export const useAquariumStore = defineStore('aquarium', () => {
-  const aquariums = ref<Aquarium[]>([
+  const aquariums = ref([
     {
       id: 1,
       name: 'Obývačka',
@@ -19,22 +20,23 @@ export const useAquariumStore = defineStore('aquarium', () => {
     },
   ])
 
-  function getById(id: number): Aquarium | undefined {
+  function getById(id) {
     return aquariums.value.find((a) => a.id === id)
   }
 
-  function addAquarium(data: Omit<Aquarium, 'id'>): number {
+  function addAquarium(data) {
     const id = nextId(aquariums.value)
     aquariums.value.push({ id, ...data })
     return id
   }
 
-  function updateAquarium(id: number, data: Partial<Omit<Aquarium, 'id'>>) {
+  function updateAquarium(id, data) {
     const aquarium = getById(id)
     if (aquarium) Object.assign(aquarium, data)
   }
 
-  function removeAquarium(id: number) {
+  // Pri zmazaní akvária zmažeme aj všetko, čo k nemu patrí
+  function removeAquarium(id) {
     const index = aquariums.value.findIndex((a) => a.id === id)
     if (index === -1) return
     aquariums.value.splice(index, 1)

@@ -28,6 +28,16 @@ const router = createRouter({
       name: 'species',
       component: () => import('../views/SpeciesView.vue'),
       meta: { title: 'Katalóg druhov' },
+      // Vnorená cesta: detail druhu sa vykreslí v <RouterView> vnútri SpeciesView
+      children: [
+        {
+          path: ':slug',
+          name: 'species-detail',
+          component: () => import('../views/SpeciesDetailView.vue'),
+          props: true,
+          meta: { title: 'Detail druhu' },
+        },
+      ],
     },
     {
       path: '/merania',
@@ -50,8 +60,9 @@ const router = createRouter({
   ],
 })
 
+// Po každej navigácii nastavíme názov záložky podľa meta.title
 router.afterEach((to) => {
-  const title = typeof to.meta.title === 'string' ? to.meta.title : ''
+  const title = to.meta.title
   document.title = title ? `${title} | AquaLog` : 'AquaLog'
 })
 

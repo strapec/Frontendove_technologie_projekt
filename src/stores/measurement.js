@@ -1,11 +1,11 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { Measurement } from '@/types'
 import { nextId } from '@/utils/id'
 import { addDays, todayIso } from '@/utils/date'
 
+// Meranie: { id, aquariumId, measuredAt, temperature, ph, ammonia, nitrite, nitrate }
 export const useMeasurementStore = defineStore('measurement', () => {
-  const measurements = ref<Measurement[]>([
+  const measurements = ref([
     {
       id: 1,
       aquariumId: 1,
@@ -28,28 +28,28 @@ export const useMeasurementStore = defineStore('measurement', () => {
     },
   ])
 
-  /** Merania akvária zoradené od najstaršieho po najnovšie. */
-  function getByAquarium(aquariumId: number): Measurement[] {
+  // Merania akvária zoradené od najstaršieho po najnovšie
+  function getByAquarium(aquariumId) {
     return measurements.value
       .filter((m) => m.aquariumId === aquariumId)
       .sort((a, b) => a.measuredAt.localeCompare(b.measuredAt))
   }
 
-  function getLatest(aquariumId: number): Measurement | undefined {
+  function getLatest(aquariumId) {
     const list = getByAquarium(aquariumId)
     return list[list.length - 1]
   }
 
-  function addMeasurement(data: Omit<Measurement, 'id'>) {
+  function addMeasurement(data) {
     measurements.value.push({ id: nextId(measurements.value), ...data })
   }
 
-  function removeMeasurement(id: number) {
+  function removeMeasurement(id) {
     const index = measurements.value.findIndex((m) => m.id === id)
     if (index !== -1) measurements.value.splice(index, 1)
   }
 
-  function removeByAquarium(aquariumId: number) {
+  function removeByAquarium(aquariumId) {
     measurements.value = measurements.value.filter((m) => m.aquariumId !== aquariumId)
   }
 

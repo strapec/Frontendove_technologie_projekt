@@ -1,6 +1,3 @@
-<script setup lang="ts">
-</script>
-
 <template>
   <div class="text-center mt-12">
     <v-icon icon="mdi-fish-off" size="96" color="primary" class="mb-4" />
