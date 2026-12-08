@@ -1,25 +1,72 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
 import { useAquariumStore } from '@/stores/aquarium'
 import { useInhabitantStore } from '@/stores/inhabitant'
 import { useSpeciesStore } from '@/stores/species'
 import { useTaskStore } from '@/stores/task'
+import AquariumCard from '@/components/AquariumCard.vue'
+import AquariumForm from '@/components/AquariumForm.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
+const router = useRouter()
 const aquariumStore = useAquariumStore()
+const inhabitantStore = useInhabitantStore()
 const { aquariums } = storeToRefs(aquariumStore)
-const { inhabitants } = storeToRefs(useInhabitantStore())
+const { inhabitants } = storeToRefs(inhabitantStore)
 const { speciesCount } = storeToRefs(useSpeciesStore())
 const { overdueTasks } = storeToRefs(useTaskStore())
+
+const showAddDialog = ref(false)
+const showDeleteDialog = ref(false)
+const aquariumToDelete = ref(null)
+// Zmena kľúča vytvorí formulár odznova (vyčistené polia)
+const formKey = ref(0)
 
 const totalInhabitants = computed(() =>
   inhabitants.value.reduce((sum, inhabitant) => sum + inhabitant.count, 0),
 )
+
+const deleteText = computed(() =>
+  aquariumToDelete.value
+    ? `Naozaj chceš zmazať akvárium „${aquariumToDelete.value.name}“? Zmažú sa aj jeho obyvatelia, merania a úlohy.`
+    : '',
+)
+
+function countInhabitants(aquariumId) {
+  return inhabitantStore.getByAquarium(aquariumId).reduce((sum, i) => sum + i.count, 0)
+}
+
+function openAddDialog() {
+  formKey.value++
+  showAddDialog.value = true
+}
+
+function addAquarium(data) {
+  const id = aquariumStore.addAquarium(data)
+  showAddDialog.value = false
+  router.push({ name: 'aquarium-detail', params: { id } })
+}
+
+function askDelete(aquarium) {
+  aquariumToDelete.value = aquarium
+  showDeleteDialog.value = true
+}
+
+function deleteAquarium() {
+  if (aquariumToDelete.value) aquariumStore.removeAquarium(aquariumToDelete.value.id)
+  aquariumToDelete.value = null
+}
 </script>
 
 <template>
   <div>
-    <h1 class="text-h4 mb-2">Vitaj v AquaLogu</h1>
+    <div class="d-flex flex-wrap align-center mb-2">
+      <h1 class="text-h4">Vitaj v AquaLogu</h1>
+      <v-spacer />
+      <v-btn color="primary" prepend-icon="mdi-plus" @click="openAddDialog">Nové akvárium</v-btn>
+    </div>
     <p class="text-medium-emphasis mb-6">
       Spravuj svoje akváriá, obyvateľov, parametre vody a údržbu na jednom mieste.
     </p>
@@ -53,20 +100,27 @@ const totalInhabitants = computed(() =>
       </v-col>
     </v-row>
 
-    <div v-if="aquariums.length > 0">
-      <v-card v-for="aquarium in aquariums" :key="aquarium.id" class="mb-3" max-width="500">
-        <v-card-title>{{ aquarium.name }}</v-card-title>
-        <v-card-subtitle>{{ aquarium.volumeLiters }} l</v-card-subtitle>
-        <v-card-actions>
-          <v-btn color="primary" :to="{ name: 'aquarium-detail', params: { id: aquarium.id } }">
-            Otvoriť detail
-          </v-btn>
-          <v-btn color="error" variant="text" @click="aquariumStore.removeAquarium(aquarium.id)">
-            Zmazať
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </div>
+    <v-row v-if="aquariums.length > 0">
+      <v-col v-for="aquarium in aquariums" :key="aquarium.id" cols="12" sm="6" lg="4">
+        <AquariumCard
+          :aquarium="aquarium"
+          :inhabitant-count="countInhabitants(aquarium.id)"
+          @delete="askDelete"
+        />
+      </v-col>
+    </v-row>
     <p v-else class="text-medium-emphasis">Nenašli sa žiadne akváriá.</p>
+
+    <v-dialog v-model="showAddDialog" max-width="500">
+      <AquariumForm :key="formKey" @submit="addAquarium" @cancel="showAddDialog = false" />
+    </v-dialog>
+
+    <ConfirmDialog
+      v-model="showDeleteDialog"
+      title="Zmazať akvárium"
+      :text="deleteText"
+      confirm-label="Zmazať"
+      @confirm="deleteAquarium"
+    />
   </div>
 </template>

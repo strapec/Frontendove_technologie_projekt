@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { nextId } from '@/utils/id'
 import { todayIso } from '@/utils/date'
+import { useSpeciesStore } from './species'
 
 // Obyvateľ: { id, aquariumId, speciesId, count, addedAt }
 export const useInhabitantStore = defineStore('inhabitant', () => {
@@ -13,6 +14,16 @@ export const useInhabitantStore = defineStore('inhabitant', () => {
 
   function getByAquarium(aquariumId) {
     return inhabitants.value.filter((i) => i.aquariumId === aquariumId)
+  }
+
+  // Obyvatelia akvária spolu s údajmi o druhu (pre zobrazenie v zozname)
+  function getRowsByAquarium(aquariumId) {
+    const speciesStore = useSpeciesStore()
+    return getByAquarium(aquariumId).map((inhabitant) => ({
+      id: inhabitant.id,
+      count: inhabitant.count,
+      species: speciesStore.getById(inhabitant.speciesId),
+    }))
   }
 
   // Ak už druh v akváriu je, len zvýši počet
@@ -50,6 +61,7 @@ export const useInhabitantStore = defineStore('inhabitant', () => {
   return {
     inhabitants,
     getByAquarium,
+    getRowsByAquarium,
     addInhabitant,
     updateCount,
     removeInhabitant,
