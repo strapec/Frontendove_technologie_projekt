@@ -4,6 +4,7 @@ import { aquariumTypeLabels } from '@/utils/labels'
 defineProps({
   aquarium: { type: Object, required: true },
   inhabitantCount: { type: Number, default: 0 },
+  warningCount: { type: Number, default: 0 },
 })
 
 const emit = defineEmits(['delete'])
@@ -19,6 +20,9 @@ const emit = defineEmits(['delete'])
     </v-card-item>
     <v-card-text>
       <v-chip size="small">Obyvatelia: {{ inhabitantCount }}</v-chip>
+      <v-chip v-if="warningCount > 0" size="small" color="error" class="ml-1">
+        Upozornenia: {{ warningCount }}
+      </v-chip>
       <p class="text-caption text-medium-emphasis mt-2">Založené {{ aquarium.setupDate }}</p>
     </v-card-text>
     <v-spacer />

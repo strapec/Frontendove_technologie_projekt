@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { nextId } from '@/utils/id'
 import { addDays, todayIso } from '@/utils/date'
+import { calculateStocking, findWarnings } from '@/utils/compatibility'
 import { useInhabitantStore } from './inhabitant'
 import { useMeasurementStore } from './measurement'
 import { useTaskStore } from './task'
@@ -46,5 +47,27 @@ export const useAquariumStore = defineStore('aquarium', () => {
     useTaskStore().removeByAquarium(id)
   }
 
-  return { aquariums, getById, addAquarium, updateAquarium, removeAquarium }
+  // Obsadenie akvária: { totalCm, percent, status } alebo null, ak akvárium neexistuje
+  function getStocking(id) {
+    const aquarium = getById(id)
+    if (!aquarium) return null
+    return calculateStocking(aquarium, useInhabitantStore().getRowsByAquarium(id))
+  }
+
+  // Upozornenia na kompatibilitu druhov v akváriu
+  function getWarnings(id) {
+    const aquarium = getById(id)
+    if (!aquarium) return []
+    return findWarnings(aquarium, useInhabitantStore().getRowsByAquarium(id))
+  }
+
+  return {
+    aquariums,
+    getById,
+    addAquarium,
+    updateAquarium,
+    removeAquarium,
+    getStocking,
+    getWarnings,
+  }
 })

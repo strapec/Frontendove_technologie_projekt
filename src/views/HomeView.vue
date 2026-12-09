@@ -9,6 +9,7 @@ import { useTaskStore } from '@/stores/task'
 import AquariumCard from '@/components/AquariumCard.vue'
 import AquariumForm from '@/components/AquariumForm.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import TaskItem from '@/components/TaskItem.vue'
 
 const router = useRouter()
 const aquariumStore = useAquariumStore()
@@ -16,7 +17,8 @@ const inhabitantStore = useInhabitantStore()
 const { aquariums } = storeToRefs(aquariumStore)
 const { inhabitants } = storeToRefs(inhabitantStore)
 const { speciesCount } = storeToRefs(useSpeciesStore())
-const { overdueTasks } = storeToRefs(useTaskStore())
+const taskStore = useTaskStore()
+const { overdueTasks } = storeToRefs(taskStore)
 
 const showAddDialog = ref(false)
 const showDeleteDialog = ref(false)
@@ -36,6 +38,10 @@ const deleteText = computed(() =>
 
 function countInhabitants(aquariumId) {
   return inhabitantStore.getByAquarium(aquariumId).reduce((sum, i) => sum + i.count, 0)
+}
+
+function aquariumName(aquariumId) {
+  return aquariumStore.getById(aquariumId)?.name ?? ''
 }
 
 function openAddDialog() {
@@ -105,11 +111,26 @@ function deleteAquarium() {
         <AquariumCard
           :aquarium="aquarium"
           :inhabitant-count="countInhabitants(aquarium.id)"
+          :warning-count="aquariumStore.getWarnings(aquarium.id).length"
           @delete="askDelete"
         />
       </v-col>
     </v-row>
     <p v-else class="text-medium-emphasis">Nenašli sa žiadne akváriá.</p>
+
+    <div v-if="overdueTasks.length > 0" class="mt-8">
+      <h2 class="text-h6 mb-2">Úlohy po termíne</h2>
+      <v-list max-width="700" lines="two">
+        <TaskItem
+          v-for="task in overdueTasks"
+          :key="task.id"
+          :task="task"
+          :aquarium-name="aquariumName(task.aquariumId)"
+          @toggle="taskStore.setDone"
+          @remove="taskStore.removeTask"
+        />
+      </v-list>
+    </div>
 
     <v-dialog v-model="showAddDialog" max-width="500">
       <AquariumForm :key="formKey" @submit="addAquarium" @cancel="showAddDialog = false" />
