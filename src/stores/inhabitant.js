@@ -1,16 +1,23 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { nextId } from '@/utils/id'
+import { loadFromStorage, saveToStorage } from '@/utils/storage'
 import { todayIso } from '@/utils/date'
 import { useSpeciesStore } from './species'
 
 // Obyvateľ: { id, aquariumId, speciesId, count, addedAt }
 export const useInhabitantStore = defineStore('inhabitant', () => {
   // Ukážkoví obyvatelia: druh 1 = neónka obyčajná, druh 12 = korydoras panda
-  const inhabitants = ref([
-    { id: 1, aquariumId: 1, speciesId: 1, count: 8, addedAt: todayIso() },
-    { id: 2, aquariumId: 1, speciesId: 12, count: 6, addedAt: todayIso() },
-  ])
+  // Predvolené (ukážkové) dáta sa použijú len vtedy, ak v localStorage ešte nič nie je
+  const inhabitants = ref(
+    loadFromStorage('inhabitants', [
+      { id: 1, aquariumId: 1, speciesId: 1, count: 8, addedAt: todayIso() },
+      { id: 2, aquariumId: 1, speciesId: 12, count: 6, addedAt: todayIso() },
+    ]),
+  )
+
+  // Každá zmena (aj vnútri objektov) sa uloží do localStorage
+  watch(inhabitants, (value) => saveToStorage('inhabitants', value), { deep: true })
 
   function getByAquarium(aquariumId) {
     return inhabitants.value.filter((i) => i.aquariumId === aquariumId)

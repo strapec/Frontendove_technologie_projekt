@@ -1,33 +1,40 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { nextId } from '@/utils/id'
+import { loadFromStorage, saveToStorage } from '@/utils/storage'
 import { addDays, todayIso } from '@/utils/date'
 
 // Úloha: { id, aquariumId, title, type, dueDate, repeatEveryDays (číslo alebo null),
 //          done, completedAt (dátum alebo null) }
 export const useTaskStore = defineStore('task', () => {
-  const tasks = ref([
-    {
-      id: 1,
-      aquariumId: 1,
-      title: 'Výmena 30 % vody',
-      type: 'water-change',
-      dueDate: addDays(todayIso(), -2),
-      repeatEveryDays: 7,
-      done: false,
-      completedAt: null,
-    },
-    {
-      id: 2,
-      aquariumId: 1,
-      title: 'Čistenie filtra',
-      type: 'filter-cleaning',
-      dueDate: addDays(todayIso(), 5),
-      repeatEveryDays: 30,
-      done: false,
-      completedAt: null,
-    },
-  ])
+  // Predvolené (ukážkové) dáta sa použijú len vtedy, ak v localStorage ešte nič nie je
+  const tasks = ref(
+    loadFromStorage('tasks', [
+      {
+        id: 1,
+        aquariumId: 1,
+        title: 'Výmena 30 % vody',
+        type: 'water-change',
+        dueDate: addDays(todayIso(), -2),
+        repeatEveryDays: 7,
+        done: false,
+        completedAt: null,
+      },
+      {
+        id: 2,
+        aquariumId: 1,
+        title: 'Čistenie filtra',
+        type: 'filter-cleaning',
+        dueDate: addDays(todayIso(), 5),
+        repeatEveryDays: 30,
+        done: false,
+        completedAt: null,
+      },
+    ]),
+  )
+
+  // Každá zmena (aj vnútri objektov) sa uloží do localStorage
+  watch(tasks, (value) => saveToStorage('tasks', value), { deep: true })
 
   // computed: prepočíta sa automaticky, keď sa zmení pole tasks
   const openTasks = computed(() => tasks.value.filter((t) => !t.done))

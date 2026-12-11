@@ -1,6 +1,7 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { nextId } from '@/utils/id'
+import { loadFromStorage, saveToStorage } from '@/utils/storage'
 import { addDays, todayIso } from '@/utils/date'
 import { calculateStocking, findWarnings } from '@/utils/compatibility'
 import { useInhabitantStore } from './inhabitant'
@@ -10,16 +11,22 @@ import { useTaskStore } from './task'
 // Akvárium: { id, name, volumeLiters, type, setupDate, note }
 // type je 'community' | 'species' | 'planted' | 'biotope'
 export const useAquariumStore = defineStore('aquarium', () => {
-  const aquariums = ref([
-    {
-      id: 1,
-      name: 'Obývačka',
-      volumeLiters: 120,
-      type: 'community',
-      setupDate: addDays(todayIso(), -60),
-      note: 'Ukážkové akvárium, môžeš ho kedykoľvek zmazať.',
-    },
-  ])
+  // Predvolené (ukážkové) dáta sa použijú len vtedy, ak v localStorage ešte nič nie je
+  const aquariums = ref(
+    loadFromStorage('aquariums', [
+      {
+        id: 1,
+        name: 'Obývačka',
+        volumeLiters: 120,
+        type: 'community',
+        setupDate: addDays(todayIso(), -60),
+        note: 'Ukážkové akvárium, môžeš ho kedykoľvek zmazať.',
+      },
+    ]),
+  )
+
+  // Každá zmena (aj vnútri objektov) sa uloží do localStorage
+  watch(aquariums, (value) => saveToStorage('aquariums', value), { deep: true })
 
   function getById(id) {
     return aquariums.value.find((a) => a.id === id)
