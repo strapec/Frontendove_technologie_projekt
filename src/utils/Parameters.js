@@ -24,3 +24,4 @@ export function getParameterStatus(key, value) {
   if (isInRange(value, parameter.warn)) return 'warning'
   return 'error'
 }
+
